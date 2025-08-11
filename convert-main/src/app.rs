@@ -37,9 +37,7 @@ pub struct RustResponse {
     pub artist: String,
 }
 #[cfg(feature = "ssr")]
-pub mod ssr {
-    pub use convert_ffi::{query_song_safe, Query};
-}
+pub mod ssr {}
 
 #[server]
 async fn fetch_track_name(
@@ -47,7 +45,7 @@ async fn fetch_track_name(
     track_artist: String,
     track_album: String,
 ) -> Result<RustResponse, ServerFnError> {
-    use self::ssr::*;
+    use convert_ffi::{query_song_safe, Query};
     let query = Query::new(
         track_name.as_str(),
         track_album.as_str(),
