@@ -1,4 +1,5 @@
 // use axum::response::Result;
+//
 use leptos::prelude::*;
 use leptos::{
     ev::SubmitEvent,
@@ -10,6 +11,7 @@ use leptos_router::{
     components::{Route, Router, Routes},
     StaticSegment,
 };
+use serde::{Deserialize, Serialize};
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
         <!DOCTYPE html>
@@ -27,20 +29,38 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
         </html>
     }
 }
+
+#[derive(Debug, Serialize, Deserialize, Default, Clone)]
+pub struct RustResponse {
+    pub name: String,
+    pub album: String,
+    pub artist: String,
+}
+#[cfg(feature = "ssr")]
+pub mod ssr {
+    pub use convert_ffi::{query_song_safe, Query};
+}
+
 #[server]
 async fn fetch_track_name(
     track_name: String,
     track_artist: String,
     track_album: String,
-) -> Result<convert_ffi::RustResponse, ServerFnError> {
-    use convert_ffi::{Query, Response, RustResponse};
+) -> Result<RustResponse, ServerFnError> {
+    use self::ssr::*;
     let query = Query::new(
         track_name.as_str(),
         track_album.as_str(),
         track_artist.as_str(),
     );
-    let response = convert_ffi::query(query);
-    return Ok(response);
+    let response = query_song_safe(query);
+
+    let response2 = crate::app::RustResponse {
+        name: response.name,
+        album: response.album,
+        artist: response.artist,
+    };
+    return Ok(response2);
 }
 
 #[component]

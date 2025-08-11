@@ -77,7 +77,7 @@ unsafe extern "C" {
     fn query_song(query: Query) -> Response;
 }
 
-pub fn query(query: Query) -> RustResponse {
+pub fn query_song_safe(query: Query) -> RustResponse {
     let result = unsafe { query_song(query) };
     return result.stringify();
 }

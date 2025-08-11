@@ -1,0 +1,3 @@
+[workspace]
+members = ["convert-ffi", "convert-main"]
+resolver = "3"
