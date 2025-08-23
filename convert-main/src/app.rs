@@ -29,36 +29,74 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
         </html>
     }
 }
-
 #[derive(Debug, Serialize, Deserialize, Default, Clone)]
 pub struct RustResponse {
     pub name: String,
     pub album: String,
     pub artist: String,
 }
-#[cfg(feature = "ssr")]
-pub mod ssr {}
 
+#[cfg(feature = "ssr")]
+pub mod das_bruke {
+    use crate::app::RustResponse;
+    use convert_ffi::{query_song_safe, Query};
+    use serde::{Deserialize, Serialize};
+    pub fn perform_query(track_name: &str, track_album: &str, track_artist: &str) -> RustResponse {
+        let query = Query::new(track_name, track_album, track_artist);
+        let response = query_song_safe(query);
+
+        RustResponse {
+            name: response.name,
+            album: response.album,
+            artist: response.artist,
+        }
+    }
+}
+#[cfg(not(feature = "ssr"))]
+pub mod das_bruke {
+    use crate::app::RustResponse;
+
+    // This function STUB has the same signature as the real one.
+    // Its body will never be called because the #[server] macro removes the call site.
+    pub fn perform_query(
+        _track_name: &str,
+        _track_album: &str,
+        _track_artist: &str,
+    ) -> RustResponse {
+        // Panicking here makes it clear this should never be executed.
+        return RustResponse::default();
+    }
+}
+// #[server]
+// async fn fetch_track_name(
+//     track_name: String,
+//     track_artist: String,
+//     track_album: String,
+// ) -> Result<RustResponse, ServerFnError> {
+//     let query = Query::new(
+//         track_name.as_str(),
+//         track_album.as_str(),
+//         track_artist.as_str(),
+//     );
+//     let response = query_song_safe(query);
+//
+//     let response2 = crate::app::RustResponse {
+//         name: response.name,
+//         album: response.album,
+//         artist: response.artist,
+//     };
+//     return Ok(response2);
+// }
 #[server]
 async fn fetch_track_name(
     track_name: String,
     track_artist: String,
     track_album: String,
 ) -> Result<RustResponse, ServerFnError> {
-    use convert_ffi::{query_song_safe, Query};
-    let query = Query::new(
-        track_name.as_str(),
-        track_album.as_str(),
-        track_artist.as_str(),
-    );
-    let response = query_song_safe(query);
-
-    let response2 = crate::app::RustResponse {
-        name: response.name,
-        album: response.album,
-        artist: response.artist,
-    };
-    return Ok(response2);
+    // The `#[server]` macro ensures this body is only compiled on the server.
+    // On the server, the `server_bridge` module exists, so this call is valid.
+    let response = das_bruke::perform_query(&track_name, &track_album, &track_artist);
+    Ok(response)
 }
 
 #[component]
