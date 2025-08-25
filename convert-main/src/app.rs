@@ -67,7 +67,7 @@ pub mod das_bruke {
         return RustResponse::default();
     }
 }
-#[cfg(feature = "ssr")]
+// #[cfg(feature = "ssr")]
 #[server]
 async fn fetch_track_name(
     track_name: String,
@@ -80,17 +80,17 @@ async fn fetch_track_name(
     Ok(response)
 }
 
-#[cfg(not(feature = "ssr"))]
-async fn fetch_track_name(
-    track_name: String,
-    track_artist: String,
-    track_album: String,
-) -> Result<RustResponse, ServerFnError> {
-    // The `#[server]` macro ensures this body is only compiled on the server.
-    // On the server, the `server_bridge` module exists, so this call is valid.
-    let response = RustResponse::default();
-    Ok(response)
-}
+// #[cfg(not(feature = "ssr"))]
+// async fn fetch_track_name(
+//     track_name: String,
+//     track_artist: String,
+//     track_album: String,
+// ) -> Result<RustResponse, ServerFnError> {
+//     // The `#[server]` macro ensures this body is only compiled on the server.
+//     // On the server, the `server_bridge` module exists, so this call is valid.
+//     let response = RustResponse::default();
+//     Ok(response)
+// }
 #[component]
 pub fn App() -> impl IntoView {
     // Provides context that manages stylesheets, titles, meta tags, etc.
